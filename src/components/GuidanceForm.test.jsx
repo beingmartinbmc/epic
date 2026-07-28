@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import GuidanceForm from './GuidanceForm.jsx';
+import { SCRIPTURES } from '../scriptures.js';
 
 const baseProps = {
   userInput: '',
@@ -10,7 +11,9 @@ const baseProps = {
   onSubmit: vi.fn((e) => e?.preventDefault?.()),
   isLoading: false,
   mode: 'guidance',
-  onModeChange: vi.fn()
+  onModeChange: vi.fn(),
+  shareAnonymously: false,
+  onShareChange: vi.fn()
 };
 
 const renderForm = (overrides = {}) =>
@@ -69,5 +72,34 @@ describe('GuidanceForm understand mode', () => {
   it('does NOT show verse chips in guidance mode', () => {
     renderForm({ mode: 'guidance', selectedText: 'BHAGAVAD_GITA' });
     expect(screen.queryByText('Try a verse:')).not.toBeInTheDocument();
+  });
+});
+
+describe('GuidanceForm sharing consent', () => {
+  // What people type here reveals religious belief and personal circumstance,
+  // so publishing it to the public archive has to be a deliberate choice.
+  it('leaves anonymous sharing unchecked by default', () => {
+    renderForm();
+    expect(screen.getByRole('checkbox', { name: /share this anonymously/i })).not.toBeChecked();
+  });
+
+  it('reports the choice back to the caller', () => {
+    const onShareChange = vi.fn();
+    renderForm({ onShareChange });
+    fireEvent.click(screen.getByRole('checkbox', { name: /share this anonymously/i }));
+    expect(onShareChange).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('GuidanceForm sacred source picker', () => {
+  it('offers every scripture in the registry', () => {
+    renderForm();
+    // 13 registry rows plus the "Select divine wisdom..." placeholder.
+    expect(screen.getAllByRole('option')).toHaveLength(SCRIPTURES.length + 1);
+  });
+
+  it('describes whichever source is selected', () => {
+    renderForm({ selectedText: 'TALMUD' });
+    expect(screen.getByText(/central text of Rabbinic Judaism/i)).toBeInTheDocument();
   });
 });

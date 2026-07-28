@@ -1,9 +1,10 @@
 name: Deploy to GitHub Pages
 
+# Pull requests are already covered by ci.yml. This workflow only runs on main,
+# where it actually publishes — on PRs it re-ran the same test-and-build for a
+# deploy step the ref guard below then skipped.
 on:
   push:
-    branches: [ main ]
-  pull_request:
     branches: [ main ]
 
 jobs:

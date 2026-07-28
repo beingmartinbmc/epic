@@ -83,20 +83,40 @@ src/
 ├── hooks/              # Custom React hooks
 │   ├── useGuidance.js
 │   └── useTheme.js
+├── pages/              # Routed pages
+│   └── ConversationsPage.jsx
 ├── styles/             # CSS stylesheets
-├── data/               # Static data files
-│   └── book-name-mappings.json
 ├── test/               # Test setup (jsdom + jest-dom)
+├── scriptures.js       # Single source of truth for all 13 sacred sources
+├── prompts.js          # Prompt templates, fed by the scripture registry
+├── responseParser.js   # Parses the labelled response contract
 ├── crisisDetection.js  # Crisis-language detection + compassionate message
 ├── utils.js            # Utility functions
-├── prompts.js          # AI prompts configuration (per-mode prompts)
 └── App.jsx             # Main application component
 ```
+
+### The scripture registry
+
+Everything that varies per sacred text — its label, glyph, theme, blurb,
+placeholder copy, example verses, citation format, reference URL pattern and
+breadth hint — lives in one row in `src/scriptures.js`. The header, the form,
+the theme, the response heading, the archive filters and every prompt read from
+it. Adding a tradition is one row, not ten edits across the codebase.
+
+## Privacy
+
+Nothing you write is stored unless you explicitly ask for it to be. The "share
+this anonymously" checkbox under the form is off by default, and only when it is
+ticked does a reflection reach the public archive. What people bring here reveals
+religious belief and personal circumstance — special-category data under GDPR
+Article 9 — which warrants explicit opt-in rather than silent collection.
+
+Input that trips crisis detection is never sent to the model and never stored.
 
 ## Performance Optimizations
 
 ### Bundle Size
-- **Code Splitting**: Separate chunks for React, UI libraries, and app logic
+- **Code Splitting**: Separate chunks for React, prompts, and app logic
 - **Lazy Loading**: ResponseSection component loaded on demand
 - **Tree Shaking**: Unused code eliminated during build
 - **Minification**: Aggressive code and CSS minification
@@ -104,13 +124,11 @@ src/
 ### Runtime Performance
 - **Memoization**: Components and expensive calculations cached
 - **Canvas Optimization**: Hardware acceleration for animations
-- **Debouncing**: Input handlers optimized for performance
 - **Caching**: Service worker for static assets and API responses
 
 ### Memory Management
 - **Component Cleanup**: Proper cleanup of event listeners and animations
-- **Efficient Parsing**: Optimized response parsing algorithms
-- **Memory Monitoring**: Performance metrics tracking
+- **Request Cancellation**: In-flight guidance requests aborted when superseded
 
 ## Development
 

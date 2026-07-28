@@ -9,6 +9,7 @@ import NotificationToast from './NotificationToast';
 import ScrollToTop from './ScrollToTop';
 import { useGuidance } from '../hooks/useGuidance';
 import { useTheme } from '../hooks/useTheme';
+import { getScripture } from '../scriptures.js';
 import '../styles/index.css';
 
 // Lazy load heavy components
@@ -27,52 +28,23 @@ function Home() {
   const [selectedText, setSelectedText] = useState('ALL');
   const [userInput, setUserInput] = useState('');
   const [mode, setMode] = useState('guidance');
+  const [shareAnonymously, setShareAnonymously] = useState(false);
   const [notifications, setNotifications] = useState([]);
 
   const { isLoading, response, clearResponse, seekGuidance } = useGuidance();
   useTheme(selectedText);
 
-  // Get theme name for visual components
-  const getThemeName = useCallback(() => {
-    switch (selectedText) {
-      case 'BHAGAVAD_GITA':
-      case 'VEDAS':
-      case 'UPANISHADS':
-        return 'hindu';
-      case 'QURAN':
-        return 'islamic';
-      case 'BIBLE':
-        return 'christian';
-      case 'GURU_GRANTH_SAHIB':
-        return 'sikh';
-      case 'TRIPITAKA':
-      case 'DHAMMAPADA':
-        return 'buddhist';
-      case 'TAO_TE_CHING':
-        return 'taoist';
-      case 'ANALECTS_OF_CONFUCIUS':
-        return 'confucian';
-      case 'TALMUD':
-        return 'jewish';
-      case 'AVESTA':
-        return 'zoroastrian';
-      default:
-        return 'universal';
-    }
-  }, [selectedText]);
+  const theme = getScripture(selectedText).theme;
 
-  // Handle text selection change - memoized with useCallback
   const handleTextChange = useCallback((event) => {
     setSelectedText(event.target.value);
   }, []);
 
-  // Handle mode toggle
   const handleModeChange = useCallback((newMode) => {
     setMode(newMode);
     clearResponse();
   }, [clearResponse]);
 
-  // Notification management - moved before handleSubmit to fix circular dependency
   const addNotification = useCallback((message, type = 'info') => {
     const id = Date.now();
     setNotifications(prev => [...prev, { id, message, type }]);
@@ -82,10 +54,9 @@ function Home() {
     setNotifications(prev => prev.filter(notification => notification.id !== id));
   }, []);
 
-  // Handle form submission - memoized with useCallback
   const handleSubmit = useCallback(async (event) => {
     event.preventDefault();
-    
+
     if (!userInput.trim()) {
       addNotification('Please enter your question or concern', 'warning');
       return;
@@ -104,22 +75,22 @@ function Home() {
     }
 
     try {
-      await seekGuidance(userInput, selectedText, mode);
+      await seekGuidance(userInput, selectedText, mode, shareAnonymously);
       addNotification('Divine guidance received successfully!', 'success');
     } catch (error) {
       addNotification('Failed to receive guidance. Please try again.', 'error');
     }
-  }, [userInput, selectedText, mode, seekGuidance, addNotification]);
+  }, [userInput, selectedText, mode, shareAnonymously, seekGuidance, addNotification]);
 
   return (
     <>
       {/* Visual Background Components */}
-      <BreathingBackground theme={getThemeName()} />
-      <FloatingParticles theme={getThemeName()} />
-      
+      <BreathingBackground theme={theme} />
+      <FloatingParticles theme={theme} />
+
       {/* Spiritual Loader Overlay */}
-      <SpiritualLoader isLoading={isLoading} theme={getThemeName()} />
-      
+      <SpiritualLoader isLoading={isLoading} theme={theme} />
+
       {/* Notification Toasts */}
       {notifications.map((notification, index) => (
         <NotificationToast
@@ -132,10 +103,9 @@ function Home() {
           }}
         />
       ))}
-      
-      {/* Scroll to Top Button */}
+
       <ScrollToTop />
-      
+
       <div className="divine-background"></div>
       <div className="divine-container">
         <Header selectedText={selectedText} />
@@ -150,6 +120,8 @@ function Home() {
             isLoading={isLoading}
             mode={mode}
             onModeChange={handleModeChange}
+            shareAnonymously={shareAnonymously}
+            onShareChange={setShareAnonymously}
           />
 
           {/* Lazy loaded ResponseSection with Suspense */}

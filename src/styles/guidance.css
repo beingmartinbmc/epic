@@ -277,3 +277,26 @@
     text-decoration: underline;
 }
 
+
+/* Where the traditions genuinely differ. Requested by the prompt for
+   all-texts answers, but swallowed by the old parser before it could render. */
+.divergence-section {
+    margin-top: 2rem;
+    padding: 1.1rem 1.25rem;
+    background: rgba(99, 102, 241, 0.04);
+    border-left: 3px solid var(--divine-purple);
+    border-radius: var(--radius-sm);
+}
+
+.divergence-title {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--divine-dark);
+    margin-bottom: 0.6rem;
+}
+
+.divergence-content {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #4b5563;
+}

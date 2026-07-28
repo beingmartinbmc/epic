@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import prompts from '../prompts.js';
+import prompts, { buildGuidancePrompt, buildUnderstandPrompt } from '../prompts.js';
 import { detectCrisis, CRISIS_MESSAGE } from '../crisisDetection.js';
 
 const API_CONFIG = {
@@ -8,7 +8,11 @@ const API_CONFIG = {
 };
 
 const OPENAI_MODEL = 'gpt-4.1-nano';
-const OPENAI_MAX_TOKENS = 1000;
+
+// Guidance mode asks for 5-7 passages at 4-6 lines of context, which lands near
+// 1,100 completion tokens. The previous 1,000 ceiling sat below what the prompt
+// demanded, so answers truncated mid-structure and failed to parse.
+const OPENAI_MAX_TOKENS = 1600;
 
 // Retry configuration for transient failures (network blips, empty responses, 5xx)
 const MAX_RETRIES = 3;
@@ -16,91 +20,46 @@ const RETRY_BASE_DELAY_MS = 600;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Prompt mapping for different sacred texts - guidance mode
-const GUIDANCE_PROMPT_MAPPING = {
-  'BHAGAVAD_GITA': prompts.userPrompts.bhagavadGita,
-  'VEDAS': prompts.userPrompts.vedas,
-  'QURAN': prompts.userPrompts.quran,
-  'BIBLE': prompts.userPrompts.bible,
-  'GURU_GRANTH_SAHIB': prompts.userPrompts.guruGranthSahib,
-  'TRIPITAKA': prompts.userPrompts.tripitaka,
-  'TAO_TE_CHING': prompts.userPrompts.taoTeChing,
-  'ANALECTS_OF_CONFUCIUS': prompts.userPrompts.analectsOfConfucius,
-  'DHAMMAPADA': prompts.userPrompts.dhammapada,
-  'UPANISHADS': prompts.userPrompts.upanishads,
-  'TALMUD': prompts.userPrompts.talmud,
-  'AVESTA': prompts.userPrompts.avesta,
-  'ALL': prompts.userPrompts.allTexts
-};
-
-// Prompt mapping for different sacred texts - understand mode
-const UNDERSTAND_PROMPT_MAPPING = {
-  'BHAGAVAD_GITA': prompts.understandPrompts.bhagavadGita,
-  'VEDAS': prompts.understandPrompts.vedas,
-  'QURAN': prompts.understandPrompts.quran,
-  'BIBLE': prompts.understandPrompts.bible,
-  'GURU_GRANTH_SAHIB': prompts.understandPrompts.guruGranthSahib,
-  'TRIPITAKA': prompts.understandPrompts.tripitaka,
-  'TAO_TE_CHING': prompts.understandPrompts.taoTeChing,
-  'ANALECTS_OF_CONFUCIUS': prompts.understandPrompts.analectsOfConfucius,
-  'DHAMMAPADA': prompts.understandPrompts.dhammapada,
-  'UPANISHADS': prompts.understandPrompts.upanishads,
-  'TALMUD': prompts.understandPrompts.talmud,
-  'AVESTA': prompts.understandPrompts.avesta,
-  'ALL': prompts.understandPrompts.allTexts
-};
-
-// Resolves which system prompt, prompt mapping, and user-label to use for a
-// given mode. Pure function — exported for testing.
+// Resolves which system prompt, per-scripture instruction, and user-label to use
+// for a given mode. Pure function — exported for testing.
 //
 // Supported modes:
 //   'guidance'  - warm, personalized spiritual support (default)
-//   'understand'- educational explanation of teachings
+//   'understand'- in-depth explanation of a specific verse reference
 //   'reflect'   - ONE passage to dwell on + an open question (depth over volume)
 //   'socratic'  - responds with questions, not verdicts
 export const resolveMode = (mode, selectedText) => {
+  const named = selectedText && selectedText !== 'ALL' ? ` (${selectedText})` : '';
+
   switch (mode) {
     case 'understand':
       return {
         systemPrompt: prompts.understandSystem.prompt,
-        userPrompt: UNDERSTAND_PROMPT_MAPPING[selectedText],
+        userPrompt: buildUnderstandPrompt(selectedText),
         userPrefix: "User's question"
       };
     case 'reflect':
       return {
         systemPrompt: prompts.reflectSystem.prompt,
-        // Reflect/Socratic are mode-driven, not text-template driven; the
-        // single selected text is conveyed via the system prompt + label.
-        userPrompt: `Offer one passage to reflect on${selectedText && selectedText !== 'ALL' ? ` from the selected text (${selectedText})` : ''}.`,
+        // Reflect and Socratic are mode-driven rather than template-driven; the
+        // chosen text is conveyed by name and enforced by the system prompt.
+        userPrompt: `Offer one passage to reflect on${named ? ` from the selected text${named}` : ''}.`,
         userPrefix: "User's situation"
       };
     case 'socratic':
       return {
         systemPrompt: prompts.socraticSystem.prompt,
-        userPrompt: `Respond with open questions in the spirit of the chosen tradition${selectedText && selectedText !== 'ALL' ? ` (${selectedText})` : ''}.`,
+        userPrompt: `Respond with open questions in the spirit of the chosen tradition${named}.`,
         userPrefix: "User's situation"
       };
     case 'guidance':
     default:
       return {
         systemPrompt: prompts.system.prompt,
-        userPrompt: GUIDANCE_PROMPT_MAPPING[selectedText],
+        userPrompt: buildGuidancePrompt(selectedText),
         userPrefix: "User's situation"
       };
   }
-};
-
-// Debounce utility function
-const debounce = (func, wait) => {
-  let timeout;
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
 };
 
 export const useGuidance = () => {
@@ -135,12 +94,16 @@ export const useGuidance = () => {
     }
   }, []);
 
-  const seekGuidance = useCallback(async (userInput, selectedText, mode = 'guidance') => {
+  // `shareAnonymously` gates publication to the community archive. What people
+  // type here reveals religious belief and personal circumstance, which is
+  // special-category data under GDPR Article 9 — it needs explicit opt-in, so
+  // this defaults to false and the caller must pass true deliberately.
+  const seekGuidance = useCallback(async (userInput, selectedText, mode = 'guidance', shareAnonymously = false) => {
     if (!userInput.trim()) return;
 
     // IDEOLOGY (crisis-aware compassion): if the seeker is in acute distress,
     // no tradition wants a verse-dump. Lead with human warmth and real-world
-    // help instead of calling the model at all.
+    // help instead of calling the model at all. Nothing here is ever stored.
     const crisis = detectCrisis(userInput);
     if (crisis.isCrisis) {
       const resourceLines = CRISIS_MESSAGE.resources
@@ -243,12 +206,15 @@ export const useGuidance = () => {
 
       // Set the raw response - processing will be done in the component
       setResponse(content);
-      saveConversation({
-        userInput,
-        aiResponse: content,
-        timestamp: askedAt,
-        book: selectedText
-      });
+
+      if (shareAnonymously) {
+        saveConversation({
+          userInput,
+          aiResponse: content,
+          timestamp: askedAt,
+          book: selectedText
+        });
+      }
     } catch (error) {
       if (error.name === 'AbortError') {
         // Request was cancelled, don't show error
@@ -265,7 +231,7 @@ export const useGuidance = () => {
   // Fetch conversations with pagination
   const fetchConversations = useCallback(async (page = 1, limit = 20, sort = 'timestamp', order = 'desc', filters = {}) => {
     setConversationsLoading(true);
-    
+
     try {
       const url = new URL(API_CONFIG.CONVERSATIONS_URL);
       url.searchParams.append('page', page.toString());
@@ -305,21 +271,14 @@ export const useGuidance = () => {
     }
   }, []);
 
-  // Debounced version for real-time features
-  const debouncedSeekGuidance = useCallback(
-    debounce(seekGuidance, 300),
-    [seekGuidance]
-  );
-
   return {
     isLoading,
     response,
     clearResponse,
     seekGuidance,
-    debouncedSeekGuidance,
     conversations,
     conversationsLoading,
     pagination,
     fetchConversations
   };
-}; 
+};

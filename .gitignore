@@ -42,3 +42,6 @@ coverage/
 api/
 .vercel/
 vercel.json
+
+# Local code-index databases (jambavan)
+.jambavan/
