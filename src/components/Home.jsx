@@ -62,11 +62,15 @@ function Home() {
       return;
     }
 
-    // Check if user input has at least 5 words
-    const wordCount = userInput.trim().split(/\s+/).filter(word => word.length > 0).length;
-    if (wordCount < 5) {
-      addNotification('Please share more details. At least 5 words are needed to provide meaningful guidance.', 'warning');
-      return;
+    // A word minimum only makes sense for the modes where you describe a
+    // situation. Understand mode takes a citation — "John 3:16" is two words,
+    // and every example chip the form offers would trip this.
+    if (mode !== 'understand') {
+      const wordCount = userInput.trim().split(/\s+/).filter(word => word.length > 0).length;
+      if (wordCount < 5) {
+        addNotification('Please share more details. At least 5 words are needed to provide meaningful guidance.', 'warning');
+        return;
+      }
     }
 
     if (!selectedText) {
