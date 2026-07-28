@@ -30,19 +30,7 @@ export default defineConfig({
             return 'react-vendor'
           }
 
-          if (id.includes('node_modules/franc-all')) {
-            return 'language-detection'
-          }
-
-          if (id.includes('node_modules/bootstrap') || id.includes('node_modules/@fortawesome/fontawesome-free')) {
-            return 'ui-vendor'
-          }
-
-          if (id.endsWith('/src/utils.js') || id.endsWith('/src/config.js')) {
-            return 'app-core'
-          }
-
-          if (id.endsWith('/src/prompts.js')) {
+          if (id.endsWith('/src/prompts.js') || id.endsWith('/src/scriptures.js')) {
             return 'prompts'
           }
         },
@@ -65,13 +53,7 @@ export default defineConfig({
   },
   // Optimize dependencies
   optimizeDeps: {
-    include: [
-      'react', 
-      'react-dom',
-      'bootstrap',
-      '@fortawesome/fontawesome-free',
-      'franc-all'
-    ]
+    include: ['react', 'react-dom']
   },
   // Development optimizations
   server: {

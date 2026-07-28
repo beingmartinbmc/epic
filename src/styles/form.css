@@ -290,3 +290,56 @@
 .verse-chip:active {
     transform: scale(0.97);
 }
+
+/* Moved out of GuidanceForm's inline styles when the component was rewired to
+   the scripture registry. */
+.form-tips {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.source-description {
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    background: rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #6b7280;
+}
+
+/* Opt-in consent for publishing a reflection to the public archive. */
+.share-consent {
+    margin: 1rem 0 1.25rem;
+    padding: 0.75rem 0.9rem;
+    background: rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--radius-sm);
+}
+
+.share-consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    color: var(--divine-dark);
+    cursor: pointer;
+}
+
+.share-consent-label input[type="checkbox"] {
+    margin-top: 0.15rem;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--divine-purple);
+}
+
+.share-consent-note {
+    margin: 0.4rem 0 0 1.55rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #9ca3af;
+}
