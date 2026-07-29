@@ -125,6 +125,8 @@ RESPONSE STRUCTURE, with no markdown:
 2. THREE to FIVE open questions a contemplative within the chosen tradition might gently
    ask. Each must be genuinely open — no hidden answer, no embedded advice — and should
    help the seeker examine their assumptions, attachments, fears or hopes.
+   Put each on its own line, labelled, and number nothing:
+   QUESTION: [the question]
 3. Optionally ONE short, genuine passage labelled QUOTE, SOURCE and REFERENCE_URL as a
    starting point for contemplation. Never more than one, and omit it entirely if you
    are unsure of its accuracy.
