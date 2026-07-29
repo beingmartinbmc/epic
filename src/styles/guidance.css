@@ -164,6 +164,231 @@
   font-size: var(--step-0);
 }
 
+/* Understand: one passage explained --------------------------------------- */
+/* The requested passage is the subject of the whole answer, so it is set
+   larger than a guidance passage and its context becomes body copy rather
+   than a footnote under a micro-label. Anything else is clearly secondary. */
+
+.exposition-eyebrow,
+.related-title,
+.inquiry-offering-label,
+.reflection-question-label {
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exposition-eyebrow {
+  margin-bottom: var(--sp-5);
+}
+
+.exposition-quote {
+  font-size: var(--step-3);
+}
+
+.exposition-body {
+  max-width: var(--measure);
+  margin-top: var(--sp-6);
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.related-passages {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--hairline);
+}
+
+.related-title {
+  margin-bottom: var(--sp-5);
+}
+
+.related-item + .related-item {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.related-quote {
+  max-width: var(--measure);
+  margin: 0 0 var(--sp-2);
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--accent-line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.related-context {
+  max-width: var(--measure);
+  margin-top: var(--sp-2);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* Reflect: one passage, one question -------------------------------------- */
+/* Restraint is the point of this mode, so the layout gives it a single narrow
+   column with air around it, and lets the open question be the last and
+   largest thing on the page. */
+
+.reflection {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.reflection-opening,
+.reflection-context,
+.reflection-closing {
+  max-width: var(--measure);
+  margin-inline: auto;
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.reflection-passage {
+  margin: var(--sp-8) 0;
+  text-align: center;
+}
+
+.reflection-quote {
+  max-width: 30ch;
+  margin: 0 auto var(--sp-5);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.reflection-passage figcaption .source-content {
+  justify-content: center;
+}
+
+.reflection-context {
+  margin-top: var(--sp-6);
+}
+
+.reflection-question {
+  margin-top: var(--sp-8);
+  padding: var(--sp-6) 0;
+  border-top: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--accent-line);
+  text-align: center;
+}
+
+.reflection-question-text {
+  max-width: 34ch;
+  margin: var(--sp-3) auto 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-style: italic;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.reflection-closing {
+  margin-top: var(--sp-6);
+  font-style: italic;
+}
+
+/* Reflect is a centred column, so the footnote has to share it rather than
+   hanging off the left edge. */
+.response-section--reflect .humility-disclaimer {
+  margin-inline: auto;
+}
+
+/* Ask Me: the questions are the answer ------------------------------------ */
+/* These used to render as a wall of identical paragraphs, which hid the fact
+   that the whole answer is a numbered set of things to sit with. */
+
+.inquiry-opening {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.inquiry-questions {
+  counter-reset: inquiry;
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.inquiry-question {
+  counter-increment: inquiry;
+  position: relative;
+  max-width: var(--measure);
+  padding-left: var(--sp-7);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.inquiry-question::before {
+  content: counter(inquiry);
+  position: absolute;
+  top: 0.25em;
+  left: 0;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Offered, not prescribed: a starting point after the questions, never the
+   headline above them. */
+.inquiry-offering {
+  margin-top: var(--sp-7);
+  padding: var(--sp-5) var(--sp-6);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+}
+
+.inquiry-quote {
+  max-width: var(--measure);
+  margin: var(--sp-3) 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.inquiry-closing {
+  max-width: var(--measure);
+  margin-top: var(--sp-6);
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  font-style: italic;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
 /* Crisis support ---------------------------------------------------------- */
 /* Deliberately the loudest thing the app can render. */
 
@@ -287,6 +512,28 @@
   }
 
   .divergence-section {
+    padding: var(--sp-4);
+  }
+
+  /* The display sizes these layouts lean on are too large for a phone. */
+  .exposition-quote {
+    font-size: var(--step-2);
+  }
+
+  .reflection-quote {
+    font-size: var(--step-3);
+  }
+
+  .reflection-question-text,
+  .inquiry-question {
+    font-size: var(--step-1);
+  }
+
+  .inquiry-question {
+    padding-left: var(--sp-6);
+  }
+
+  .inquiry-offering {
     padding: var(--sp-4);
   }
 }

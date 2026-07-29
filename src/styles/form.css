@@ -141,19 +141,10 @@
   box-shadow: 0 0 0 3px var(--accent-wash);
 }
 
-/* Live character count, sitting inside the textarea's bottom-right. */
-.character-indicator {
-  position: absolute;
-  right: var(--sp-3);
-  bottom: var(--sp-3);
-  color: var(--ink-faint);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.character-indicator.is-near-limit {
-  color: var(--accent);
+/* Understand takes a citation, not an essay: one line, no drag handle. */
+.form-control--single {
+  min-height: 0;
+  resize: none;
 }
 
 .character-progress {

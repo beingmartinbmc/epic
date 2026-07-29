@@ -3,7 +3,15 @@ import { parseResponse } from './responseParser.js';
 
 describe('parseResponse', () => {
   it('returns nothing for an empty response', () => {
-    expect(parseResponse('')).toEqual({ quotes: [], summary: '', divergence: '' });
+    expect(parseResponse('')).toEqual({
+      quotes: [],
+      questions: [],
+      summary: '',
+      divergence: '',
+      reflect: '',
+      opening: '',
+      closing: ''
+    });
   });
 
   it('parses a single labelled passage', () => {
@@ -82,5 +90,67 @@ describe('parseResponse', () => {
     const { quotes, summary } = parseResponse('Here is some reflective guidance with no labels.');
     expect(quotes).toHaveLength(0);
     expect(summary).toBe('');
+  });
+
+  it('captures the REFLECT question instead of discarding it', () => {
+    // The open question is the entire point of Reflect mode, and the parser
+    // used to recognise the label only to throw the value away.
+    const { reflect } = parseResponse(
+      [
+        'QUOTE: Be still, and know that I am God.',
+        'SOURCE: Psalm 46:10',
+        'REFLECT: Where in your life are you holding on rather than being still?'
+      ].join('\n')
+    );
+
+    expect(reflect).toBe('Where in your life are you holding on rather than being still?');
+  });
+
+  it('collects each labelled QUESTION in order', () => {
+    const { questions } = parseResponse(
+      [
+        'QUESTION: What would it cost you to be wrong about this?',
+        'QUESTION: Whose voice do you hear when you imagine failing?',
+        'QUESTION: What are you protecting?'
+      ].join('\n')
+    );
+
+    expect(questions).toEqual([
+      'What would it cost you to be wrong about this?',
+      'Whose voice do you hear when you imagine failing?',
+      'What are you protecting?'
+    ]);
+  });
+
+  it('keeps the framing prose around a passage', () => {
+    const { opening, closing, quotes } = parseResponse(
+      [
+        'I hear how tired you are.',
+        'QUOTE: Come to me, all who are weary.',
+        'SOURCE: Matthew 11:28',
+        'REFLECT: What would rest actually look like this week?',
+        'Take it back to the text itself when you can.'
+      ].join('\n')
+    );
+
+    expect(opening).toBe('I hear how tired you are.');
+    expect(closing).toBe('Take it back to the text itself when you can.');
+    expect(quotes[0].quote).toBe('Come to me, all who are weary.');
+  });
+
+  it('does not glue a trailing sentence onto a reference URL', () => {
+    // SOURCE and REFERENCE_URL are single-line by nature; treating them as
+    // block fields corrupted the link with whatever prose followed.
+    const { quotes, closing } = parseResponse(
+      [
+        'QUOTE: Let each examine their own actions first.',
+        'SOURCE: Bhagavad Gita 3.9',
+        'REFERENCE_URL: https://bhagavadgita.io/chapter/3/verse/9',
+        'These questions are yours to live with.'
+      ].join('\n')
+    );
+
+    expect(quotes[0].referenceUrl).toBe('https://bhagavadgita.io/chapter/3/verse/9');
+    expect(closing).toBe('These questions are yours to live with.');
   });
 });

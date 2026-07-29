@@ -73,9 +73,11 @@ describe('Home input validation', () => {
     ));
   });
 
+  // Each mode has its own field label and submit wording, so these query by
+  // role — the point of the test is the validation, not the copy.
   const submit = (text) => {
-    fireEvent.change(screen.getByLabelText(/share your heart/i), { target: { value: text } });
-    fireEvent.click(screen.getByRole('button', { name: /Seek Divine Guidance|Explore Teachings/ }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: text } });
+    fireEvent.click(document.querySelector('#guidanceForm button[type="submit"]'));
   };
 
   it('asks for more detail when describing a situation too briefly', () => {
@@ -98,8 +100,7 @@ describe('Home input validation', () => {
   it('still rejects an empty submission in understand mode', () => {
     renderHome();
     fireEvent.click(screen.getByText('Understand'));
-    fireEvent.change(screen.getByLabelText(/share your heart/i), { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: /Explore Teachings/ }));
+    submit('   ');
     expect(fetch).not.toHaveBeenCalled();
   });
 });

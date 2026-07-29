@@ -107,4 +107,71 @@ describe('ResponseSection', () => {
       expect(screen.getByText(/reflective guidance with no structured quote/i)).toBeInTheDocument();
     });
   });
+
+  // Each mode asks the model for a different shape of answer. Before this,
+  // Guidance and Understand rendered identically, as did Reflect and Ask Me.
+  describe('each mode gets its own layout', () => {
+    it('understand leads with the passage and demotes the rest', () => {
+      const response = [
+        'QUOTE: You have the right to work, but never to the fruit of work.',
+        'SOURCE: Bhagavad Gita 2:47',
+        'CONTEXT: Spoken on the battlefield of Kurukshetra before the war begins.',
+        'QUOTE: Yoga is skill in action.',
+        'SOURCE: Bhagavad Gita 2:50',
+        'SUMMARY: Act well, and release the outcome.'
+      ].join('\n');
+
+      const { container } = render(
+        <ResponseSection response={response} isLoading={false} mode="understand" />
+      );
+
+      expect(container.querySelector('.exposition')).toBeInTheDocument();
+      expect(screen.getByText(/battlefield of Kurukshetra/i)).toBeInTheDocument();
+      // The second passage is supporting material, not an equal card.
+      expect(container.querySelectorAll('.related-item')).toHaveLength(1);
+      expect(container.querySelector('.quote-card')).not.toBeInTheDocument();
+    });
+
+    it('reflect gives the open question its own block', () => {
+      const response = [
+        'I hear how tired you are.',
+        'QUOTE: Come to me, all who are weary.',
+        'SOURCE: Matthew 11:28',
+        'CONTEXT: Jesus speaks to crowds worn down by religious obligation.',
+        'REFLECT: What would rest actually look like this week?',
+        'Take it back to the text itself when you can.'
+      ].join('\n');
+
+      const { container } = render(
+        <ResponseSection response={response} isLoading={false} mode="reflect" />
+      );
+
+      expect(container.querySelector('.reflection')).toBeInTheDocument();
+      expect(screen.getByText('What would rest actually look like this week?')).toBeInTheDocument();
+      expect(screen.getByText(/i hear how tired you are/i)).toBeInTheDocument();
+      expect(screen.getByText(/take it back to the text itself/i)).toBeInTheDocument();
+    });
+
+    it('ask me renders labelled questions as an ordered list', () => {
+      const response = [
+        'This is a hard thing to weigh.',
+        'QUESTION: What would it cost you to be wrong?',
+        'QUESTION: Whose voice do you hear when you imagine failing?',
+        'QUESTION: What are you protecting?'
+      ].join('\n');
+
+      const { container } = render(
+        <ResponseSection response={response} isLoading={false} mode="socratic" />
+      );
+
+      expect(container.querySelectorAll('.inquiry-question')).toHaveLength(3);
+      expect(screen.getByRole('list')).toBeInTheDocument();
+      expect(screen.getByText('What are you protecting?')).toBeInTheDocument();
+    });
+
+    it('shows a mode-specific loading line', () => {
+      render(<ResponseSection response="" isLoading={true} mode="understand" />);
+      expect(screen.getByText(/finding the passage/i)).toBeInTheDocument();
+    });
+  });
 });
