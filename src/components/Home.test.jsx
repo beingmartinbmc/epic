@@ -38,13 +38,20 @@ describe('Home', () => {
     }
   });
 
-  it('applies the tradition theme to the document body', () => {
+  // The class must land on :root, not <body>. The design tokens derive every
+  // shade from --accent-h via var(), and custom properties are substituted on
+  // the element that declares them — so a hue set on <body> is never read and
+  // every tradition renders in the default violet.
+  it('applies the tradition theme to the document root', () => {
+    const themeOf = () =>
+      [...document.documentElement.classList].filter((c) => c.startsWith('theme-'));
+
     renderHome();
-    expect(document.body.className).toBe('theme-universal');
+    expect(themeOf()).toEqual(['theme-universal']);
     selectText('QURAN');
-    expect(document.body.className).toBe('theme-islamic');
+    expect(themeOf()).toEqual(['theme-islamic']);
     selectText('TAO_TE_CHING');
-    expect(document.body.className).toBe('theme-taoist');
+    expect(themeOf()).toEqual(['theme-taoist']);
   });
 
   it('swaps the placeholder copy with the chosen source', () => {

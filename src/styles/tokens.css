@@ -1,0 +1,118 @@
+/* Design tokens.
+ *
+ * Each tradition contributes exactly two values — a hue and a saturation.
+ * Every shade, surface and ink colour is derived from them at fixed
+ * lightness steps, so contrast holds by construction instead of by hand.
+ *
+ * The previous approach gave each of the ten themes its own hand-picked
+ * eight-colour block under names like `--divine-gold`, which held green in
+ * the Islamic theme and navy in the Jewish one. Several combinations were
+ * unreadable: the Sikh theme put #FFD700 on white, about 1.4:1 against a
+ * 4.5:1 requirement.
+ *
+ * Lightness steps are chosen so `--accent` clears 4.5:1 on `--surface` for
+ * every hue, including the yellows that usually break this kind of system.
+ */
+
+:root {
+  /* Default accent, replaced by whichever theme class is on <body>. */
+  --accent-h: 268;
+  --accent-s: 38%;
+
+  /* Tradition accent -------------------------------------------------- */
+  --accent: hsl(var(--accent-h) var(--accent-s) 34%);
+  --accent-strong: hsl(var(--accent-h) var(--accent-s) 26%);
+  --accent-vivid: hsl(var(--accent-h) var(--accent-s) 48%);
+  --accent-line: hsl(var(--accent-h) var(--accent-s) 86%);
+  --accent-wash: hsl(var(--accent-h) var(--accent-s) 96.5%);
+  --accent-on: #fff;
+
+  /* Surfaces, warmed a touch by the tradition hue --------------------- */
+  --page: hsl(var(--accent-h) 28% 97.5%);
+  --surface: #fff;
+  --sunken: hsl(var(--accent-h) 22% 96%);
+  --border: hsl(var(--accent-h) 16% 87%);
+  --hairline: hsl(var(--accent-h) 14% 91%);
+
+  /* Ink ---------------------------------------------------------------- */
+  --ink: hsl(var(--accent-h) 20% 13%);
+  --ink-muted: hsl(var(--accent-h) 11% 36%);
+  /* 42%, not the 50% that reads as "faint" by eye: green and yellow hues at
+     50% fall to 3.65:1 on white. tokens.contrast.test.js holds this line. */
+  --ink-faint: hsl(var(--accent-h) 9% 42%);
+
+  --shadow-sm: 0 1px 2px hsl(var(--accent-h) 20% 12% / 0.05);
+  --shadow-md: 0 2px 4px hsl(var(--accent-h) 20% 12% / 0.04),
+    0 12px 32px hsl(var(--accent-h) 20% 12% / 0.06);
+
+  /* Type ---------------------------------------------------------------- */
+  --font-display: 'Playfair Display', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+  --step-3: clamp(1.5rem, 1.3rem + 1vw, 1.9375rem);
+  --step-4: clamp(1.875rem, 1.5rem + 1.8vw, 2.5rem);
+  --step-5: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+
+  /* An editorial measure: long enough to read, short enough to scan. */
+  --measure: 34em;
+
+  /* Space --------------------------------------------------------------- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: 0.22s var(--ease);
+}
+
+/* One hue and saturation per tradition. That is the entire theme. */
+.theme-universal    { --accent-h: 268; --accent-s: 36%; }
+.theme-hindu        { --accent-h: 24;  --accent-s: 72%; }
+.theme-islamic      { --accent-h: 154; --accent-s: 44%; }
+.theme-christian    { --accent-h: 214; --accent-s: 50%; }
+.theme-sikh         { --accent-h: 42;  --accent-s: 62%; }
+.theme-buddhist     { --accent-h: 32;  --accent-s: 60%; }
+.theme-taoist       { --accent-h: 192; --accent-s: 28%; }
+.theme-confucian    { --accent-h: 4;   --accent-s: 52%; }
+.theme-jewish       { --accent-h: 226; --accent-s: 42%; }
+.theme-zoroastrian  { --accent-h: 14;  --accent-s: 64%; }
+
+/* Dark mode follows the OS. Only the lightness steps move — the tradition
+   hue is untouched, so every theme keeps its identity. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: hsl(var(--accent-h) calc(var(--accent-s) * 0.9) 72%);
+    --accent-strong: hsl(var(--accent-h) calc(var(--accent-s) * 0.9) 82%);
+    --accent-vivid: hsl(var(--accent-h) var(--accent-s) 58%);
+    --accent-line: hsl(var(--accent-h) calc(var(--accent-s) * 0.5) 28%);
+    --accent-wash: hsl(var(--accent-h) calc(var(--accent-s) * 0.4) 15%);
+    --accent-on: hsl(var(--accent-h) 25% 8%);
+
+    --page: hsl(var(--accent-h) 14% 7%);
+    --surface: hsl(var(--accent-h) 13% 10.5%);
+    --sunken: hsl(var(--accent-h) 13% 14%);
+    --border: hsl(var(--accent-h) 11% 24%);
+    --hairline: hsl(var(--accent-h) 11% 19%);
+
+    --ink: hsl(var(--accent-h) 14% 93%);
+    --ink-muted: hsl(var(--accent-h) 10% 69%);
+    /* Same story inverted: 55% drops below AA against --sunken. */
+    --ink-faint: hsl(var(--accent-h) 9% 59%);
+
+    --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.4);
+    --shadow-md: 0 2px 4px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.45);
+  }
+}

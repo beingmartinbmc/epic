@@ -37,14 +37,18 @@ Epic is built around a few deliberate principles:
 ## Technology Stack
 
 ### Core Technologies
-1. **React 18** - Modern React with hooks and functional components
+1. **React 19** - Modern React with hooks and functional components
 2. **Vite** - Fast build tool and development server
-3. **Bootstrap 5** - Responsive UI framework
-4. **FontAwesome** - Icon library
+3. **FontAwesome** - Icon library
 
-### Language Detection
-1. **Franc-all** - Comprehensive language detection for multiple scripts
-2. **JSON-based mappings** - Efficient book name translations
+### Design System
+Colour is derived, not hand-picked. Each of the ten traditions contributes a
+single hue and saturation to `src/styles/tokens.css`, and every surface, ink
+and accent shade is generated from it at fixed lightness steps. That keeps the
+themes consistent and makes WCAG AA contrast a property of the system rather
+than something to remember — `tokens.contrast.test.js` checks all ten
+traditions against both colour schemes on every run. Dark mode follows the
+operating system.
 
 ### Performance Features
 1. **Code Splitting** - Lazy loading of components and chunks

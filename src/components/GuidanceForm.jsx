@@ -13,17 +13,17 @@ const MODE_DESCRIPTIONS = {
 };
 
 const MODES = [
-  { id: 'guidance', label: 'Seek Guidance', icon: 'fas fa-hands-praying' },
-  { id: 'understand', label: 'Understand', icon: 'fas fa-book-open-reader' },
-  { id: 'reflect', label: 'Reflect', icon: 'fas fa-feather' },
-  { id: 'socratic', label: 'Ask Me', icon: 'fas fa-circle-question' }
+  { id: 'guidance', label: 'Seek Guidance' },
+  { id: 'understand', label: 'Understand' },
+  { id: 'reflect', label: 'Reflect' },
+  { id: 'socratic', label: 'Ask Me' }
 ];
 
 const MODE_TIPS = {
-  guidance: '💡 Be specific about your situation for more personalized guidance',
-  understand: '💡 Enter a verse or passage reference (e.g. "Bhagavad Gita 2:47") to have it explained in depth',
-  reflect: '💡 Share what is on your heart — you will receive one passage to dwell on, not many',
-  socratic: '💡 Bring a dilemma — you will receive questions to sit with, not verdicts'
+  guidance: 'Be specific about your situation for more personalized guidance',
+  understand: 'Enter a verse or passage reference (e.g. "Bhagavad Gita 2:47") to have it explained in depth',
+  reflect: 'Share what is on your heart — you will receive one passage to dwell on, not many',
+  socratic: 'Bring a dilemma — you will receive questions to sit with, not verdicts'
 };
 
 const GuidanceForm = React.memo(({
@@ -38,19 +38,13 @@ const GuidanceForm = React.memo(({
   shareAnonymously,
   onShareChange
 }) => {
-  const [isFocused, setIsFocused] = useState(false);
   const [showCharacterCount, setShowCharacterCount] = useState(false);
 
   const scripture = useMemo(() => getScripture(selectedText), [selectedText]);
 
-  const characterData = useMemo(() => {
-    const characterCount = userInput.length;
-    return {
-      characterCount,
-      maxCharacters: MAX_CHARACTERS,
-      characterPercentage: (characterCount / MAX_CHARACTERS) * 100
-    };
-  }, [userInput]);
+  const characterCount = userInput.length;
+  const characterPercentage = (characterCount / MAX_CHARACTERS) * 100;
+  const nearLimit = characterPercentage > 90;
 
   const placeholderText = useMemo(() => {
     if (mode === 'understand') {
@@ -66,13 +60,7 @@ const GuidanceForm = React.memo(({
     }
   }, [setUserInput]);
 
-  const handleFocus = useCallback(() => {
-    setIsFocused(true);
-    setShowCharacterCount(true);
-  }, []);
-
   const handleBlur = useCallback(() => {
-    setIsFocused(false);
     if (userInput.length === 0) {
       setShowCharacterCount(false);
     }
@@ -80,17 +68,17 @@ const GuidanceForm = React.memo(({
 
   return (
     <form id="guidanceForm" onSubmit={onSubmit} className="enhanced-form">
-      {/* Mode Toggle */}
       <div className="mode-toggle-container">
-        <div className="mode-toggle">
+        <div className="mode-toggle" role="tablist">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
+              role="tab"
+              aria-selected={mode === m.id}
               className={`mode-toggle-btn ${mode === m.id ? 'active' : ''}`}
               onClick={() => onModeChange(m.id)}
             >
-              <i className={m.icon} style={{ marginRight: '6px' }}></i>
               {m.label}
             </button>
           ))}
@@ -103,68 +91,36 @@ const GuidanceForm = React.memo(({
       <div className="form-group">
         <label htmlFor="userMessage" className="form-label">
           <ScriptureIcon icon={scripture.icon} />
-          {' '}Share your heart&apos;s journey
+          Share your heart&apos;s journey
           {showCharacterCount && (
             <span className="character-count">
-              {characterData.characterCount}/{characterData.maxCharacters}
+              {characterCount}/{MAX_CHARACTERS}
             </span>
           )}
         </label>
 
-        <div className="textarea-container" style={{ position: 'relative' }}>
+        <div className="textarea-container">
           <textarea
             id="userMessage"
             value={userInput}
             onChange={handleInputChange}
-            onFocus={handleFocus}
+            onFocus={() => setShowCharacterCount(true)}
             onBlur={handleBlur}
             placeholder={placeholderText}
-            className={`form-control ${isFocused ? 'focused' : ''}`}
+            className="form-control"
             rows="3"
             required
-            style={{
-              resize: 'vertical',
-              minHeight: '80px',
-              transition: 'var(--transition-smooth)'
-            }}
           />
 
-          {/* Character count indicator */}
           {showCharacterCount && (
-            <div className="character-indicator" style={{
-              position: 'absolute',
-              bottom: '10px',
-              right: '12px',
-              fontSize: '0.75rem',
-              color: characterData.characterPercentage > 90 ? 'var(--divine-purple)' : '#9ca3af',
-              transition: 'color 0.2s ease'
-            }}>
-              {characterData.characterCount}
-            </div>
-          )}
-
-          {/* Progress bar for character count */}
-          {showCharacterCount && (
-            <div className="character-progress" style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: '2px',
-              background: 'rgba(0, 0, 0, 0.04)',
-              borderRadius: '0 0 var(--radius-md) var(--radius-md)',
-              overflow: 'hidden'
-            }}>
-              <div style={{
-                width: `${characterData.characterPercentage}%`,
-                height: '100%',
-                background: characterData.characterPercentage > 90
-                  ? 'var(--divine-purple)'
-                  : 'var(--divine-gradient)',
-                transition: 'width 0.3s ease',
-                borderRadius: '0 0 var(--radius-md) var(--radius-md)'
-              }} />
-            </div>
+            <>
+              <span className={`character-indicator ${nearLimit ? 'is-near-limit' : ''}`}>
+                {characterCount}
+              </span>
+              <div className="character-progress">
+                <div className="character-progress__bar" style={{ width: `${characterPercentage}%` }} />
+              </div>
+            </>
           )}
         </div>
 
@@ -186,17 +142,16 @@ const GuidanceForm = React.memo(({
           </div>
         )}
 
-        <div className="form-tips">
-          {MODE_TIPS[mode] || MODE_TIPS.guidance}
-        </div>
+        <p className="form-tips">{MODE_TIPS[mode] || MODE_TIPS.guidance}</p>
       </div>
 
       <div className="form-group">
         <label htmlFor="selectedText" className="form-label">
-          <i className="fas fa-book-open"></i> Choose your sacred source
+          <i className="fas fa-book-open" aria-hidden="true"></i>
+          Choose your sacred source
         </label>
 
-        <div className="select-container" style={{ position: 'relative' }}>
+        <div className="select-container">
           <select
             id="selectedText"
             value={selectedText}
@@ -209,24 +164,13 @@ const GuidanceForm = React.memo(({
               <option key={s.id} value={s.id}>{s.glyph} {s.label}</option>
             ))}
           </select>
-
-          {/* Custom select arrow */}
-          <div className="select-arrow" style={{
-            position: 'absolute',
-            right: '12px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            pointerEvents: 'none'
-          }}>
-            <i className="fas fa-chevron-down" style={{
-              color: '#9ca3af',
-              fontSize: '0.75rem'
-            }}></i>
-          </div>
+          <span className="select-arrow">
+            <i className="fas fa-chevron-down" aria-hidden="true"></i>
+          </span>
         </div>
 
         {selectedText && (
-          <div className="source-description">{scripture.blurb}</div>
+          <p className="source-description">{scripture.blurb}</p>
         )}
       </div>
 
@@ -252,27 +196,15 @@ const GuidanceForm = React.memo(({
       <button
         type="submit"
         className={`divine-btn ${isLoading ? 'loading' : ''}`}
-        disabled={isLoading || characterData.characterCount === 0}
+        disabled={isLoading || characterCount === 0}
       >
         {isLoading ? (
           <>
-            <div className="btn-loading-spinner" style={{
-              display: 'inline-block',
-              width: '14px',
-              height: '14px',
-              border: '2px solid rgba(255,255,255,0.3)',
-              borderTop: '2px solid white',
-              borderRadius: '50%',
-              animation: 'spin 0.8s linear infinite',
-              marginRight: '8px'
-            }}></div>
+            <span className="btn-loading-spinner" aria-hidden="true"></span>
             Seeking wisdom...
           </>
         ) : (
-          <>
-            <i className={mode === 'guidance' ? 'fas fa-search' : 'fas fa-lightbulb'} style={{ marginRight: '6px', fontSize: '0.85rem' }}></i>
-            {mode === 'guidance' ? 'Seek Divine Guidance' : 'Explore Teachings'}
-          </>
+          mode === 'guidance' ? 'Seek Divine Guidance' : 'Explore Teachings'
         )}
       </button>
     </form>

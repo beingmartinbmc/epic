@@ -98,10 +98,10 @@ const ResponseSection = React.memo(({ response, isLoading, selectedText, mode = 
     return (
       <div className="response-section">
         <div className="response-loading">
-          <div className="spinner-border text-primary" role="status">
+          <span className="spinner" role="status">
             <span className="visually-hidden">Loading guidance...</span>
-          </div>
-          <p className="mt-3">Seeking divine wisdom...</p>
+          </span>
+          <p>Seeking divine wisdom...</p>
         </div>
       </div>
     );
@@ -118,8 +118,8 @@ const ResponseSection = React.memo(({ response, isLoading, selectedText, mode = 
       <div className="response-section">
         <div className="crisis-support" role="alert" aria-live="assertive">
           <h3 className="crisis-title">
-            <i className="fas fa-heart" style={{ marginRight: '8px' }}></i>
-            {CRISIS_MESSAGE.title}
+              <i className="fas fa-heart" aria-hidden="true"></i>
+              {CRISIS_MESSAGE.title}
           </h3>
           <p className="crisis-body">{CRISIS_MESSAGE.body}</p>
           <ul className="crisis-resources">
@@ -151,7 +151,7 @@ const ResponseSection = React.memo(({ response, isLoading, selectedText, mode = 
       <div className="response-section">
         <FreeformResponse response={response} />
         <p className="humility-disclaimer" role="note">
-          <i className="fas fa-circle-info" style={{ marginRight: '6px' }}></i>
+          <i className="fas fa-circle-info" aria-hidden="true"></i>
           {prompts.humilityDisclaimer}
         </p>
       </div>
@@ -166,15 +166,13 @@ const ResponseSection = React.memo(({ response, isLoading, selectedText, mode = 
           {processedQuotes.map((quote) => (
             <div key={quote.id} className="quote-card">
               <div className="quote-content">
-                <div className="quote-section">
-                  <h4 className="section-title">Quote</h4>
-                  <blockquote className="quote-text">
-                    {quote.quote}
-                  </blockquote>
-                </div>
+                {/* The passage is typeset as a pull-quote, so a "Quote" label
+                    above it and a "Source" label under it were noise. */}
+                <blockquote className="quote-text">
+                  {quote.quote}
+                </blockquote>
 
                 <div className="source-section">
-                  <h4 className="section-title">Source</h4>
                   <div className="source-content">
                     <span className="quote-source">{quote.source}</span>
                     {quote.referenceUrl && (
@@ -202,12 +200,12 @@ const ResponseSection = React.memo(({ response, isLoading, selectedText, mode = 
 
                 <div className="quote-actions">
                   <button
-                    className="btn btn-sm btn-outline-primary copy-btn"
+                    className="ghost-btn copy-btn"
                     onClick={() => copyQuote(quote.quote)}
                     title="Copy Quote"
                   >
-                    <i className="fas fa-copy"></i>
-                    {copiedQuote === quote.quote ? ' Copied!' : ' Copy'}
+                    <i className="fas fa-copy" aria-hidden="true"></i>
+                    {copiedQuote === quote.quote ? 'Copied' : 'Copy'}
                   </button>
                 </div>
               </div>
@@ -235,7 +233,7 @@ const ResponseSection = React.memo(({ response, isLoading, selectedText, mode = 
 
       {/* Humility / transparency disclaimer (Ideology D). */}
       <p className="humility-disclaimer" role="note">
-        <i className="fas fa-circle-info" style={{ marginRight: '6px' }}></i>
+        <i className="fas fa-circle-info" aria-hidden="true"></i>
         {prompts.humilityDisclaimer}
       </p>
     </div>
