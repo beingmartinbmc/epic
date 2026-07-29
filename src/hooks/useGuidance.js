@@ -7,6 +7,19 @@ const API_CONFIG = {
   CONVERSATIONS_URL: 'https://ai-gateway-production-0388.up.railway.app/api/v1/conversations'
 };
 
+// The gateway rejects unauthenticated /api/** calls with 401. This key identifies Epic
+// for per-caller rate limiting and revocation — it is inlined into a public bundle at
+// build time, so treat it as an identifier, not a secret. Injected by CI from a repo
+// secret; absent in local dev, where the header is omitted rather than sent as
+// "undefined" so the failure mode stays an honest 401.
+const GATEWAY_HEADERS = {
+  'Content-Type': 'application/json',
+  'Accept': 'application/json',
+  ...(import.meta.env.VITE_AI_GATEWAY_API_KEY
+    ? { 'X-API-Key': import.meta.env.VITE_AI_GATEWAY_API_KEY }
+    : {})
+};
+
 const OPENAI_MODEL = 'gpt-4.1-nano';
 
 // Guidance mode asks for 5-7 passages at 4-6 lines of context, which lands near
@@ -78,10 +91,7 @@ export const useGuidance = () => {
     try {
       await fetch(API_CONFIG.CONVERSATIONS_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
+        headers: GATEWAY_HEADERS,
         body: JSON.stringify({
           userInput,
           aiResponse,
@@ -154,10 +164,7 @@ export const useGuidance = () => {
     const attemptRequest = async () => {
       const response = await fetch(API_CONFIG.OPENAI_PROXY_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
+        headers: GATEWAY_HEADERS,
         body: requestBody,
         signal: abortControllerRef.current.signal
       });
@@ -250,9 +257,7 @@ export const useGuidance = () => {
 
       const response = await fetch(url.toString(), {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
+        headers: GATEWAY_HEADERS
       });
 
       if (!response.ok) {
