@@ -1,163 +1,49 @@
-/* Background gradient animation */
-@keyframes gradient {
-    0% { background-position: 0% 50%; }
-    25% { background-position: 50% 100%; }
-    50% { background-position: 100% 50%; }
-    75% { background-position: 50% 0%; }
-    100% { background-position: 0% 50%; }
-}
+/* Keyframes.
+ *
+ * Trimmed from seventeen to the five actually referenced. The rest
+ * (containerFloat, quoteGlow, markerPulse, shimmer, gradient and friends)
+ * were left over from styles that no longer exist, and `countFadeIn` was
+ * referenced without ever being defined.
+ */
 
-/* Container float animation */
-@keyframes containerFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-2px); }
-}
-
-/* Shimmer effect animation */
-@keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-}
-
-/* Icon pulse animation */
-@keyframes iconPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-}
-
-/* Quote glow animation */
-@keyframes quoteGlow {
-    0% { opacity: 0.3; transform: scale(1); }
-    100% { opacity: 0.6; transform: scale(1.1); }
-}
-
-/* Marker pulse animation */
-@keyframes markerPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-}
-
-/* Glow effect animation */
-@keyframes glow {
-    0% {
-        text-shadow: 0 0 5px var(--divine-gold), 0 0 10px var(--divine-gold), 0 0 15px var(--divine-gold);
-        transform: scale(1);
-    }
-    100% {
-        text-shadow: 0 0 10px var(--divine-gold), 0 0 20px var(--divine-gold), 0 0 30px var(--divine-gold);
-        transform: scale(1.1);
-    }
-}
-
-/* Spin animation */
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
-/* Error shake animation */
-@keyframes errorShake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
-}
-
-/* Float animation */
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-4px); }
-}
-
-/* Slide in animations */
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        opacity: 0;
-        transform: translateX(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slideOutRight {
-    from {
-        transform: translateX(0);
-        opacity: 1;
-    }
-    to {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-}
-
-/* Fade in animations */
 @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Performance optimizations */
-.gpu-accelerated {
-    will-change: transform;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-    perspective: 1000px;
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Optimized animations with GPU acceleration */
-.animate-float {
-    animation: float 4s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
+@keyframes slideOutRight {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
 }
-
-.animate-pulse {
-    animation: iconPulse 3s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
-}
-
-.animate-glow {
-    animation: glow 3s ease-in-out infinite alternate;
-    will-change: text-shadow, transform;
-    transform: translateZ(0);
-}
-
-.animate-shimmer {
-    animation: shimmer 3s ease-in-out infinite;
-    will-change: transform;
-    transform: translateZ(0);
-}
-
-/* Reduced motion for accessibility */
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-

@@ -1,0 +1,204 @@
+/* Overlays: loading scrim, toasts, scroll-to-top.
+ *
+ * These three components were styled entirely inline with hardcoded light
+ * colours, which meant they could not follow the theme and would have stayed
+ * bright white in dark mode.
+ */
+
+/* Loading scrim ----------------------------------------------------------- */
+
+.spiritual-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.2s var(--ease);
+}
+
+.loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7) var(--sp-8);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.loader-symbol {
+  font-size: 2.75rem;
+  line-height: 1;
+  animation: breathe 2.8s var(--ease) infinite;
+}
+
+.loader-track {
+  width: 11rem;
+  height: 2px;
+  overflow: hidden;
+  background: var(--hairline);
+  border-radius: 2px;
+}
+
+.loader-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s var(--ease);
+}
+
+.loader-text {
+  color: var(--ink);
+  font-size: var(--step-0);
+  font-style: italic;
+}
+
+.loader-subtitle {
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Toasts ------------------------------------------------------------------ */
+/* Stacked by a flex container rather than by computed `top` offsets. The
+   component never accepted the `style` prop the page was passing it, so every
+   toast used to land on top of the last one. */
+
+.toast-stack {
+  position: fixed;
+  top: var(--sp-5);
+  right: var(--sp-5);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: min(24rem, calc(100vw - 2 * var(--sp-5)));
+}
+
+.notification-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--toast-accent, var(--accent));
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  animation: slideInRight 0.28s var(--ease);
+}
+
+.notification-toast.exiting {
+  animation: slideOutRight 0.28s var(--ease) forwards;
+}
+
+.notification-toast--success { --toast-accent: hsl(152 45% 38%); }
+.notification-toast--error   { --toast-accent: hsl(2 62% 48%); }
+.notification-toast--warning { --toast-accent: hsl(36 72% 42%); }
+.notification-toast--info    { --toast-accent: var(--accent); }
+
+@media (prefers-color-scheme: dark) {
+  .notification-toast--success { --toast-accent: hsl(152 45% 60%); }
+  .notification-toast--error   { --toast-accent: hsl(2 70% 66%); }
+  .notification-toast--warning { --toast-accent: hsl(36 78% 62%); }
+}
+
+.notification-toast__icon {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--toast-accent);
+}
+
+.notification-toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-toast__title {
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.notification-toast__message {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.notification-toast__close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.notification-toast__close:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.notification-toast__progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--toast-accent);
+  animation: progressShrink linear forwards;
+}
+
+/* Scroll to top ----------------------------------------------------------- */
+
+.scroll-to-top {
+  position: fixed;
+  right: var(--sp-5);
+  bottom: var(--sp-5);
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: var(--transition);
+  animation: fadeInUp 0.2s var(--ease);
+}
+
+.scroll-to-top:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.04); }
+}
+
+/* Referenced by the toast progress bar, which previously animated a keyframe
+   that was never defined, so the bar simply sat still. */
+@keyframes progressShrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}

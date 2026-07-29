@@ -7,23 +7,18 @@ const Header = React.memo(({ selectedText }) => {
   const scripture = useMemo(() => getScripture(selectedText), [selectedText]);
 
   return (
-    <div className="divine-header">
+    <header className="divine-header">
       <div className="header-content">
-        <h1 className="divine-title">
+        <span className="divine-mark">
           <ScriptureIcon icon={scripture.icon} />
-          <span>{scripture.title}</span>
-          <Link
-            to="/conversations"
-            className="conversations-emoji-btn"
-            title="View shared reflections"
-            aria-label="View shared reflections"
-          >
-            💬
-          </Link>
-        </h1>
+        </span>
+        <h1 className="divine-title">{scripture.title}</h1>
         <p className="divine-subtitle">Sacred guidance from {subjectOf(scripture)}</p>
+        <Link to="/conversations" className="archive-link">
+          Shared reflections
+        </Link>
       </div>
-    </div>
+    </header>
   );
 });
 

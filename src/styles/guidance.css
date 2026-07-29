@@ -1,302 +1,539 @@
-/* Guidance container styles */
-.guidance-container {
-    margin-top: 1.5rem;
-    background: #fff;
-    border-radius: var(--radius-lg);
-    padding: 1.5rem 1.75rem;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    position: relative;
-    overflow: hidden;
-    transition: box-shadow 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+/* The response: passages, summary, divergence, crisis support, free-form prose.
+ *
+ * Consolidated from the old guidance.css and quotes.css, which styled
+ * overlapping parts of the same view.
+ */
+
+.response-section {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--hairline);
+  animation: fadeInUp 0.4s var(--ease) both;
 }
 
-.guidance-container:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+.response-loading,
+.response-section-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-8) var(--sp-4);
+  color: var(--ink-faint);
+  font-style: italic;
 }
 
-.guidance-container::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--divine-gradient);
-    opacity: 0.8;
+/* Section heading, e.g. "Hindu Wisdom" ----------------------------------- */
+
+.quotes-title,
+.summary-title,
+.divergence-title {
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-/* Guidance header styles */
-.guidance-header {
-    text-align: center;
-    margin-bottom: 1.5rem;
-    position: relative;
+.quotes-title {
+  margin-bottom: var(--sp-6);
 }
 
-.guidance-icon {
-    font-size: 2rem;
-    color: var(--divine-gold);
-    margin-bottom: 0.5rem;
+/* Passages ---------------------------------------------------------------- */
+/* Each passage is a piece of typesetting, not a card. Space and a hairline
+   separate them; there is no box, shadow or border to compete with the words. */
+
+.quote-card + .quote-card {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--hairline);
 }
 
-.guidance-title {
-    font-family: var(--font-heading);
-    font-size: 1.5rem;
-    color: var(--divine-dark);
-    margin: 0;
-    font-weight: 600;
+.quote-text {
+  position: relative;
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-.guidance-subtitle {
-    color: #6b7280;
-    font-size: 0.9rem;
-    margin-top: 0.3rem;
+/* An oversized opening quotation mark, set in the margin on wide screens so
+   it never pushes the text off its measure. */
+.quote-text::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.35em;
+  left: -0.62em;
+  color: var(--accent-line);
+  font-size: 3em;
+  line-height: 1;
+  pointer-events: none;
 }
 
-.guidance-text {
-    font-size: 0.95rem;
-    line-height: 1.7;
-    color: #4a5568;
-    margin-bottom: 1.5rem;
+.source-section {
+  margin-top: var(--sp-4);
 }
 
-/* Summary section styles */
-.summary-section {
-    margin-top: 2rem;
+.source-content {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
 }
 
-.summary-header {
-    text-align: center;
-    margin-bottom: 1rem;
-    position: relative;
+.quote-source {
+  color: var(--accent);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.summary-header h5 {
-    font-family: var(--font-heading);
-    color: var(--divine-dark);
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-    display: inline-block;
+.quote-link {
+  color: var(--ink-faint);
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: var(--transition);
 }
 
-.summary-content {
-    background: rgba(248, 250, 252, 0.7);
-    border-radius: var(--radius-md);
-    padding: 1.5rem 1.75rem;
-    border: 1px solid rgba(0, 0, 0, 0.04);
-    position: relative;
-    overflow: hidden;
+.quote-link:hover {
+  color: var(--accent);
 }
 
-.summary-content::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--divine-gradient);
-    opacity: 0.5;
+.context-section {
+  margin-top: var(--sp-4);
 }
 
-.summary-marker {
-    background: var(--divine-gradient);
-    color: white;
-    padding: 0.25rem 0.65rem;
-    border-radius: var(--radius-sm);
-    display: inline-block;
-    margin: 0.4rem 0;
-    font-size: 0.8rem;
-    font-weight: 600;
+.section-title {
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* Enhanced guidance hover */
-.enhanced-guidance:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+.context-content {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
-/* Enhanced summary hover */
-.enhanced-summary:hover .summary-content {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+.quote-actions {
+  margin-top: var(--sp-4);
 }
 
-/* Mobile responsive */
-@media (max-width: 768px) {
-    .guidance-container {
-        padding: 1.25rem;
-    }
+/* Summary and divergence -------------------------------------------------- */
 
-    .guidance-title {
-        font-size: 1.3rem;
-    }
-
-    .guidance-text {
-        font-size: 0.9rem;
-    }
-
-    .summary-content {
-        padding: 1.25rem;
-    }
+.summary-section,
+.divergence-section {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--hairline);
 }
 
-/* ============================================================
-   Crisis-aware support card (Ideology: lead with human warmth,
-   not a verse-dump, when someone is in acute distress).
-   ============================================================ */
+.summary-content,
+.divergence-content {
+  max-width: var(--measure);
+  margin-top: var(--sp-3);
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* Where the traditions genuinely differ. Given its own tinted panel because
+   it is the least expected and most valuable part of a many-traditions
+   answer — and because it never reached the page at all until recently. */
+.divergence-section {
+  padding: var(--sp-5) var(--sp-6);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-lg);
+  background: var(--accent-wash);
+}
+
+.divergence-content {
+  font-size: var(--step-0);
+}
+
+/* Understand: one passage explained --------------------------------------- */
+/* The requested passage is the subject of the whole answer, so it is set
+   larger than a guidance passage and its context becomes body copy rather
+   than a footnote under a micro-label. Anything else is clearly secondary. */
+
+.exposition-eyebrow,
+.related-title,
+.inquiry-offering-label,
+.reflection-question-label {
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.exposition-eyebrow {
+  margin-bottom: var(--sp-5);
+}
+
+.exposition-quote {
+  font-size: var(--step-3);
+}
+
+.exposition-body {
+  max-width: var(--measure);
+  margin-top: var(--sp-6);
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.related-passages {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--hairline);
+}
+
+.related-title {
+  margin-bottom: var(--sp-5);
+}
+
+.related-item + .related-item {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.related-quote {
+  max-width: var(--measure);
+  margin: 0 0 var(--sp-2);
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--accent-line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.related-context {
+  max-width: var(--measure);
+  margin-top: var(--sp-2);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* Reflect: one passage, one question -------------------------------------- */
+/* Restraint is the point of this mode, so the layout gives it a single narrow
+   column with air around it, and lets the open question be the last and
+   largest thing on the page. */
+
+.reflection {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.reflection-opening,
+.reflection-context,
+.reflection-closing {
+  max-width: var(--measure);
+  margin-inline: auto;
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.reflection-passage {
+  margin: var(--sp-8) 0;
+  text-align: center;
+}
+
+.reflection-quote {
+  max-width: 30ch;
+  margin: 0 auto var(--sp-5);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.reflection-passage figcaption .source-content {
+  justify-content: center;
+}
+
+.reflection-context {
+  margin-top: var(--sp-6);
+}
+
+.reflection-question {
+  margin-top: var(--sp-8);
+  padding: var(--sp-6) 0;
+  border-top: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--accent-line);
+  text-align: center;
+}
+
+.reflection-question-text {
+  max-width: 34ch;
+  margin: var(--sp-3) auto 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-style: italic;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.reflection-closing {
+  margin-top: var(--sp-6);
+  font-style: italic;
+}
+
+/* Reflect is a centred column, so the footnote has to share it rather than
+   hanging off the left edge. */
+.response-section--reflect .humility-disclaimer {
+  margin-inline: auto;
+}
+
+/* Ask Me: the questions are the answer ------------------------------------ */
+/* These used to render as a wall of identical paragraphs, which hid the fact
+   that the whole answer is a numbered set of things to sit with. */
+
+.inquiry-opening {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.inquiry-questions {
+  counter-reset: inquiry;
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.inquiry-question {
+  counter-increment: inquiry;
+  position: relative;
+  max-width: var(--measure);
+  padding-left: var(--sp-7);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.inquiry-question::before {
+  content: counter(inquiry);
+  position: absolute;
+  top: 0.25em;
+  left: 0;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Offered, not prescribed: a starting point after the questions, never the
+   headline above them. */
+.inquiry-offering {
+  margin-top: var(--sp-7);
+  padding: var(--sp-5) var(--sp-6);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+}
+
+.inquiry-quote {
+  max-width: var(--measure);
+  margin: var(--sp-3) 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.inquiry-closing {
+  max-width: var(--measure);
+  margin-top: var(--sp-6);
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  font-style: italic;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+/* Crisis support ---------------------------------------------------------- */
+/* Deliberately the loudest thing the app can render. */
+
 .crisis-support {
-    background: #fff8f8;
-    border: 1px solid #f3c6c6;
-    border-left: 4px solid #d9534f;
-    border-radius: var(--radius-md);
-    padding: 1.75rem;
-    margin-top: 1rem;
-    animation: fadeInUp 0.4s ease-out;
+  padding: var(--sp-6);
+  border: 1px solid var(--accent-line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
 }
 
 .crisis-title {
-    font-family: var(--font-heading);
-    color: #b23b3b;
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0 0 0.85rem 0;
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 500;
+}
+
+.crisis-title i {
+  color: var(--accent);
 }
 
 .crisis-body,
 .crisis-closing {
-    color: #4b3b3b;
-    line-height: 1.65;
-    margin: 0 0 1rem 0;
-    font-size: 0.95rem;
-}
-
-.crisis-closing {
-    font-style: italic;
-    margin-bottom: 0;
+  max-width: var(--measure);
+  margin-top: var(--sp-4);
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.75;
 }
 
 .crisis-resources {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1rem 0;
-}
-
-.crisis-resources li {
-    margin: 0.5rem 0;
-    padding-left: 1.25rem;
-    position: relative;
-}
-
-.crisis-resources li::before {
-    content: '\f0a4';
-    font-family: 'Font Awesome 6 Free';
-    font-weight: 400;
-    position: absolute;
-    left: 0;
-    color: #d9534f;
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
 }
 
 .crisis-resources a {
-    color: #b23b3b;
-    font-weight: 500;
-    text-decoration: underline;
-    word-break: break-word;
+  display: inline-block;
+  padding: var(--sp-2) 0;
+  color: var(--accent);
+  font-weight: 500;
 }
 
-.crisis-resources a:hover {
-    color: #8a2d2d;
-}
+/* Free-form prose (Reflect / Ask Me) -------------------------------------- */
 
-/* ============================================================
-   Humility / transparency disclaimer (Ideology D).
-   ============================================================ */
-.humility-disclaimer {
-    margin-top: 1.75rem;
-    padding: 0.85rem 1.1rem;
-    background: rgba(248, 250, 252, 0.7);
-    border: 1px dashed rgba(0, 0, 0, 0.12);
-    border-radius: var(--radius-md);
-    color: #6b7280;
-    font-size: 0.8rem;
-    line-height: 1.55;
-    font-style: italic;
-    display: flex;
-    align-items: flex-start;
-}
-
-.humility-disclaimer i {
-    margin-top: 0.15rem;
-    color: #9ca3af;
-}
-
-/* Free-form prose responses (Reflect & Socratic "Ask Me" modes) */
 .freeform-response {
-    background: rgba(255, 255, 255, 0.65);
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: var(--radius-md);
-    padding: 1.75rem 1.9rem;
+  max-width: var(--measure);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
 }
 
 .freeform-text {
-    color: #374151;
-    font-size: 1.05rem;
-    line-height: 1.75;
-    margin: 0 0 1rem;
-}
-
-.freeform-text:last-child {
-    margin-bottom: 0;
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 1.8;
+  text-wrap: pretty;
 }
 
 .freeform-labeled {
-    color: #374151;
-    font-size: 1.02rem;
-    line-height: 1.7;
-    margin: 0 0 0.9rem;
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--accent-line);
+  color: var(--ink-muted);
+  line-height: 1.75;
 }
 
 .freeform-label {
-    font-weight: 600;
-    color: #4c51bf;
-    letter-spacing: 0.01em;
-}
-
-.freeform-reference {
-    margin: 0 0 1rem;
+  color: var(--accent);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .freeform-reference a {
-    color: #4c51bf;
-    text-decoration: none;
-    font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--accent);
+  font-size: var(--step--1);
+  text-decoration: none;
 }
 
 .freeform-reference a:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
+/* Humility note ----------------------------------------------------------- */
 
-/* Where the traditions genuinely differ. Requested by the prompt for
-   all-texts answers, but swallowed by the old parser before it could render. */
-.divergence-section {
-    margin-top: 2rem;
-    padding: 1.1rem 1.25rem;
-    background: rgba(99, 102, 241, 0.04);
-    border-left: 3px solid var(--divine-purple);
-    border-radius: var(--radius-sm);
+.humility-disclaimer i {
+  margin-right: var(--sp-2);
+  color: var(--accent);
 }
 
-.divergence-title {
-    font-family: var(--font-heading);
-    font-size: 1rem;
-    color: var(--divine-dark);
-    margin-bottom: 0.6rem;
+.humility-disclaimer {
+  max-width: var(--measure);
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  font-style: italic;
+  line-height: 1.7;
 }
 
-.divergence-content {
-    font-size: 0.9rem;
-    line-height: 1.7;
-    color: #4b5563;
+@media (max-width: 640px) {
+  /* Not enough room for a hanging quotation mark; tuck it back inline. */
+  .quote-text::before {
+    left: -0.08em;
+    top: -0.3em;
+    font-size: 2.2em;
+    opacity: 0.6;
+  }
+
+  .divergence-section {
+    padding: var(--sp-4);
+  }
+
+  /* The display sizes these layouts lean on are too large for a phone. */
+  .exposition-quote {
+    font-size: var(--step-2);
+  }
+
+  .reflection-quote {
+    font-size: var(--step-3);
+  }
+
+  .reflection-question-text,
+  .inquiry-question {
+    font-size: var(--step-1);
+  }
+
+  .inquiry-question {
+    padding-left: var(--sp-6);
+  }
+
+  .inquiry-offering {
+    padding: var(--sp-4);
+  }
 }

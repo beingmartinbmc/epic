@@ -10,7 +10,6 @@ import ScrollToTop from './ScrollToTop';
 import { useGuidance } from '../hooks/useGuidance';
 import { useTheme } from '../hooks/useTheme';
 import { getScripture } from '../scriptures.js';
-import '../styles/index.css';
 
 // Lazy load heavy components
 const ResponseSection = lazy(() => import('./ResponseSection'));
@@ -18,9 +17,9 @@ const ResponseSection = lazy(() => import('./ResponseSection'));
 // Loading fallback component
 const ResponseSectionFallback = () => (
   <div className="response-section-loading">
-    <div className="spinner-border text-primary" role="status">
+    <span className="spinner" role="status">
       <span className="visually-hidden">Loading...</span>
-    </div>
+    </span>
   </div>
 );
 
@@ -95,18 +94,20 @@ function Home() {
       {/* Spiritual Loader Overlay */}
       <SpiritualLoader isLoading={isLoading} theme={theme} />
 
-      {/* Notification Toasts */}
-      {notifications.map((notification, index) => (
-        <NotificationToast
-          key={notification.id}
-          message={notification.message}
-          type={notification.type}
-          onClose={() => removeNotification(notification.id)}
-          style={{
-            top: `${20 + index * 80}px`
-          }}
-        />
-      ))}
+      {/* Toasts stack via the container, not computed offsets — the component
+          never accepted a style prop, so they all used to land on each other. */}
+      {notifications.length > 0 && (
+        <div className="toast-stack">
+          {notifications.map((notification) => (
+            <NotificationToast
+              key={notification.id}
+              message={notification.message}
+              type={notification.type}
+              onClose={() => removeNotification(notification.id)}
+            />
+          ))}
+        </div>
+      )}
 
       <ScrollToTop />
 

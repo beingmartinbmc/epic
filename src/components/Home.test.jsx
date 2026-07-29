@@ -38,13 +38,20 @@ describe('Home', () => {
     }
   });
 
-  it('applies the tradition theme to the document body', () => {
+  // The class must land on :root, not <body>. The design tokens derive every
+  // shade from --accent-h via var(), and custom properties are substituted on
+  // the element that declares them — so a hue set on <body> is never read and
+  // every tradition renders in the default violet.
+  it('applies the tradition theme to the document root', () => {
+    const themeOf = () =>
+      [...document.documentElement.classList].filter((c) => c.startsWith('theme-'));
+
     renderHome();
-    expect(document.body.className).toBe('theme-universal');
+    expect(themeOf()).toEqual(['theme-universal']);
     selectText('QURAN');
-    expect(document.body.className).toBe('theme-islamic');
+    expect(themeOf()).toEqual(['theme-islamic']);
     selectText('TAO_TE_CHING');
-    expect(document.body.className).toBe('theme-taoist');
+    expect(themeOf()).toEqual(['theme-taoist']);
   });
 
   it('swaps the placeholder copy with the chosen source', () => {
@@ -66,9 +73,11 @@ describe('Home input validation', () => {
     ));
   });
 
+  // Each mode has its own field label and submit wording, so these query by
+  // role — the point of the test is the validation, not the copy.
   const submit = (text) => {
-    fireEvent.change(screen.getByLabelText(/share your heart/i), { target: { value: text } });
-    fireEvent.click(screen.getByRole('button', { name: /Seek Divine Guidance|Explore Teachings/ }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: text } });
+    fireEvent.click(document.querySelector('#guidanceForm button[type="submit"]'));
   };
 
   it('asks for more detail when describing a situation too briefly', () => {
@@ -91,8 +100,7 @@ describe('Home input validation', () => {
   it('still rejects an empty submission in understand mode', () => {
     renderHome();
     fireEvent.click(screen.getByText('Understand'));
-    fireEvent.change(screen.getByLabelText(/share your heart/i), { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: /Explore Teachings/ }));
+    submit('   ');
     expect(fetch).not.toHaveBeenCalled();
   });
 });

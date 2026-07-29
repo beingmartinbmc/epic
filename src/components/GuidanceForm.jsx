@@ -1,30 +1,72 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { SCRIPTURES, getScripture } from '../scriptures.js';
 import ScriptureIcon from './ScriptureIcon.jsx';
 
-const MAX_CHARACTERS = 1000;
-
-// Short description shown under the mode toggle for each mode.
-const MODE_DESCRIPTIONS = {
-  guidance: 'Share your situation and receive warm, personalized reflections rooted in scripture',
-  understand: 'Enter a specific verse or passage reference and have it explained in depth — pick an example below or type your own',
-  reflect: 'Receive a single passage to sit with quietly, and an open question to carry',
-  socratic: 'Instead of answers, receive the questions a tradition might gently ask you'
+// The four modes want genuinely different things from you. Understand takes a
+// citation, so it gets a single-line field with a short cap and one-tap
+// examples; the other three take a situation in your own words. Everything
+// that differs between them lives here rather than being scattered through
+// the markup as conditionals.
+const MODES = {
+  guidance: {
+    label: 'Seek Guidance',
+    description:
+      'Share your situation and receive warm, personalized reflections rooted in scripture',
+    fieldLabel: "Share your heart's journey",
+    tip: 'Be specific about your situation for more personalized guidance',
+    sourceLabel: 'Choose your sacred source',
+    submit: 'Seek Divine Guidance',
+    consentNote:
+      'Off by default. Your words stay private unless you tick this. Nothing you write is ever stored when the conversation turns to crisis.',
+    multiline: true,
+    maxLength: 1000
+  },
+  understand: {
+    label: 'Understand',
+    description:
+      'Enter a specific verse or passage reference and have it explained in depth — pick an example below or type your own',
+    fieldLabel: 'Which passage?',
+    tip: 'A chapter and verse is enough — the explanation does the rest',
+    sourceLabel: 'Which book is it from?',
+    submit: 'Explain this passage',
+    consentNote:
+      'Off by default. A reference is not personal, but the explanation is only added to the public archive if you ask for it.',
+    multiline: false,
+    maxLength: 120,
+    examples: true
+  },
+  reflect: {
+    label: 'Reflect',
+    description: 'Receive a single passage to sit with quietly, and an open question to carry',
+    fieldLabel: 'What are you sitting with?',
+    tip: 'You will receive one passage to dwell on, not many',
+    sourceLabel: 'Where should it come from?',
+    submit: 'Offer me a passage',
+    consentNote:
+      'Off by default. Your words stay private unless you tick this. Nothing you write is ever stored when the conversation turns to crisis.',
+    multiline: true,
+    maxLength: 1000
+  },
+  socratic: {
+    label: 'Ask Me',
+    description: 'Instead of answers, receive the questions a tradition might gently ask you',
+    fieldLabel: 'What are you weighing?',
+    tip: 'Bring a dilemma — you will receive questions to sit with, not verdicts',
+    sourceLabel: 'Which tradition should ask?',
+    submit: 'Ask me questions',
+    consentNote:
+      'Off by default. Your words stay private unless you tick this. Nothing you write is ever stored when the conversation turns to crisis.',
+    multiline: true,
+    maxLength: 1000
+  }
 };
 
-const MODES = [
-  { id: 'guidance', label: 'Seek Guidance', icon: 'fas fa-hands-praying' },
-  { id: 'understand', label: 'Understand', icon: 'fas fa-book-open-reader' },
-  { id: 'reflect', label: 'Reflect', icon: 'fas fa-feather' },
-  { id: 'socratic', label: 'Ask Me', icon: 'fas fa-circle-question' }
-];
+const MODE_ORDER = ['guidance', 'understand', 'reflect', 'socratic'];
 
-const MODE_TIPS = {
-  guidance: '💡 Be specific about your situation for more personalized guidance',
-  understand: '💡 Enter a verse or passage reference (e.g. "Bhagavad Gita 2:47") to have it explained in depth',
-  reflect: '💡 Share what is on your heart — you will receive one passage to dwell on, not many',
-  socratic: '💡 Bring a dilemma — you will receive questions to sit with, not verdicts'
-};
+// Counting characters while you are trying to describe something painful is
+// the opposite of helpful, so the count stays hidden until the limit is
+// actually within reach.
+const COUNTER_THRESHOLD = 0.7;
 
 const GuidanceForm = React.memo(({
   userInput,
@@ -38,139 +80,79 @@ const GuidanceForm = React.memo(({
   shareAnonymously,
   onShareChange
 }) => {
-  const [isFocused, setIsFocused] = useState(false);
-  const [showCharacterCount, setShowCharacterCount] = useState(false);
-
+  const config = MODES[mode] || MODES.guidance;
   const scripture = useMemo(() => getScripture(selectedText), [selectedText]);
 
-  const characterData = useMemo(() => {
-    const characterCount = userInput.length;
-    return {
-      characterCount,
-      maxCharacters: MAX_CHARACTERS,
-      characterPercentage: (characterCount / MAX_CHARACTERS) * 100
-    };
-  }, [userInput]);
+  const used = userInput.length / config.maxLength;
+  const showCount = used > COUNTER_THRESHOLD;
 
-  const placeholderText = useMemo(() => {
-    if (mode === 'understand') {
-      return `Enter a ${scripture.unit} to understand, e.g. '${scripture.examples[0]}'`;
-    }
-    return scripture.prompt;
-  }, [scripture, mode]);
+  const placeholder = config.multiline
+    ? scripture.prompt
+    : `e.g. ${scripture.examples[0]}`;
 
   const handleInputChange = useCallback((e) => {
-    const value = e.target.value;
-    if (value.length <= MAX_CHARACTERS) {
+    const { value } = e.target;
+    if (value.length <= config.maxLength) {
       setUserInput(value);
     }
-  }, [setUserInput]);
+  }, [setUserInput, config.maxLength]);
 
-  const handleFocus = useCallback(() => {
-    setIsFocused(true);
-    setShowCharacterCount(true);
-  }, []);
-
-  const handleBlur = useCallback(() => {
-    setIsFocused(false);
-    if (userInput.length === 0) {
-      setShowCharacterCount(false);
-    }
-  }, [userInput.length]);
+  const inputProps = {
+    id: 'userMessage',
+    value: userInput,
+    onChange: handleInputChange,
+    placeholder,
+    className: 'form-control',
+    required: true
+  };
 
   return (
     <form id="guidanceForm" onSubmit={onSubmit} className="enhanced-form">
-      {/* Mode Toggle */}
       <div className="mode-toggle-container">
-        <div className="mode-toggle">
-          {MODES.map((m) => (
+        <div className="mode-toggle" role="tablist">
+          {MODE_ORDER.map((id) => (
             <button
-              key={m.id}
+              key={id}
               type="button"
-              className={`mode-toggle-btn ${mode === m.id ? 'active' : ''}`}
-              onClick={() => onModeChange(m.id)}
+              role="tab"
+              aria-selected={mode === id}
+              className={`mode-toggle-btn ${mode === id ? 'active' : ''}`}
+              onClick={() => onModeChange(id)}
             >
-              <i className={m.icon} style={{ marginRight: '6px' }}></i>
-              {m.label}
+              {MODES[id].label}
             </button>
           ))}
         </div>
-        <p className="mode-description">
-          {MODE_DESCRIPTIONS[mode] || MODE_DESCRIPTIONS.guidance}
-        </p>
+        <p className="mode-description">{config.description}</p>
       </div>
 
       <div className="form-group">
         <label htmlFor="userMessage" className="form-label">
           <ScriptureIcon icon={scripture.icon} />
-          {' '}Share your heart&apos;s journey
-          {showCharacterCount && (
+          {config.fieldLabel}
+          {showCount && (
             <span className="character-count">
-              {characterData.characterCount}/{characterData.maxCharacters}
+              {userInput.length}/{config.maxLength}
             </span>
           )}
         </label>
 
-        <div className="textarea-container" style={{ position: 'relative' }}>
-          <textarea
-            id="userMessage"
-            value={userInput}
-            onChange={handleInputChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            placeholder={placeholderText}
-            className={`form-control ${isFocused ? 'focused' : ''}`}
-            rows="3"
-            required
-            style={{
-              resize: 'vertical',
-              minHeight: '80px',
-              transition: 'var(--transition-smooth)'
-            }}
-          />
-
-          {/* Character count indicator */}
-          {showCharacterCount && (
-            <div className="character-indicator" style={{
-              position: 'absolute',
-              bottom: '10px',
-              right: '12px',
-              fontSize: '0.75rem',
-              color: characterData.characterPercentage > 90 ? 'var(--divine-purple)' : '#9ca3af',
-              transition: 'color 0.2s ease'
-            }}>
-              {characterData.characterCount}
-            </div>
+        <div className="textarea-container">
+          {config.multiline ? (
+            <textarea {...inputProps} rows="3" />
+          ) : (
+            <input {...inputProps} type="text" className="form-control form-control--single" />
           )}
 
-          {/* Progress bar for character count */}
-          {showCharacterCount && (
-            <div className="character-progress" style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: '2px',
-              background: 'rgba(0, 0, 0, 0.04)',
-              borderRadius: '0 0 var(--radius-md) var(--radius-md)',
-              overflow: 'hidden'
-            }}>
-              <div style={{
-                width: `${characterData.characterPercentage}%`,
-                height: '100%',
-                background: characterData.characterPercentage > 90
-                  ? 'var(--divine-purple)'
-                  : 'var(--divine-gradient)',
-                transition: 'width 0.3s ease',
-                borderRadius: '0 0 var(--radius-md) var(--radius-md)'
-              }} />
+          {showCount && (
+            <div className="character-progress">
+              <div className="character-progress__bar" style={{ width: `${used * 100}%` }} />
             </div>
           )}
         </div>
 
-        {/* Example verse chips (Understand mode): show ready-made references
-            per book so the user knows what to type, and let them one-tap fill. */}
-        {mode === 'understand' && (
+        {/* Ready-made references so it is obvious what to type, one tap to fill. */}
+        {config.examples && (
           <div className="verse-examples" role="group" aria-label="Example verses to understand">
             <span className="verse-examples-label">Try a verse:</span>
             {scripture.examples.map((verse) => (
@@ -186,17 +168,16 @@ const GuidanceForm = React.memo(({
           </div>
         )}
 
-        <div className="form-tips">
-          {MODE_TIPS[mode] || MODE_TIPS.guidance}
-        </div>
+        <p className="form-tips">{config.tip}</p>
       </div>
 
       <div className="form-group">
         <label htmlFor="selectedText" className="form-label">
-          <i className="fas fa-book-open"></i> Choose your sacred source
+          <i className="fas fa-book-open" aria-hidden="true"></i>
+          {config.sourceLabel}
         </label>
 
-        <div className="select-container" style={{ position: 'relative' }}>
+        <div className="select-container">
           <select
             id="selectedText"
             value={selectedText}
@@ -209,25 +190,12 @@ const GuidanceForm = React.memo(({
               <option key={s.id} value={s.id}>{s.glyph} {s.label}</option>
             ))}
           </select>
-
-          {/* Custom select arrow */}
-          <div className="select-arrow" style={{
-            position: 'absolute',
-            right: '12px',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            pointerEvents: 'none'
-          }}>
-            <i className="fas fa-chevron-down" style={{
-              color: '#9ca3af',
-              fontSize: '0.75rem'
-            }}></i>
-          </div>
+          <span className="select-arrow">
+            <i className="fas fa-chevron-down" aria-hidden="true"></i>
+          </span>
         </div>
 
-        {selectedText && (
-          <div className="source-description">{scripture.blurb}</div>
-        )}
+        {selectedText && <p className="source-description">{scripture.blurb}</p>}
       </div>
 
       {/* What people write here reveals religious belief and personal
@@ -243,36 +211,21 @@ const GuidanceForm = React.memo(({
           />
           <span>Share this anonymously in the public reflections archive</span>
         </label>
-        <p className="share-consent-note">
-          Off by default. Your words stay private unless you tick this. Nothing you
-          write is ever stored when the conversation turns to crisis.
-        </p>
+        <p className="share-consent-note">{config.consentNote}</p>
       </div>
 
       <button
         type="submit"
         className={`divine-btn ${isLoading ? 'loading' : ''}`}
-        disabled={isLoading || characterData.characterCount === 0}
+        disabled={isLoading || userInput.length === 0}
       >
         {isLoading ? (
           <>
-            <div className="btn-loading-spinner" style={{
-              display: 'inline-block',
-              width: '14px',
-              height: '14px',
-              border: '2px solid rgba(255,255,255,0.3)',
-              borderTop: '2px solid white',
-              borderRadius: '50%',
-              animation: 'spin 0.8s linear infinite',
-              marginRight: '8px'
-            }}></div>
+            <span className="btn-loading-spinner" aria-hidden="true"></span>
             Seeking wisdom...
           </>
         ) : (
-          <>
-            <i className={mode === 'guidance' ? 'fas fa-search' : 'fas fa-lightbulb'} style={{ marginRight: '6px', fontSize: '0.85rem' }}></i>
-            {mode === 'guidance' ? 'Seek Divine Guidance' : 'Explore Teachings'}
-          </>
+          config.submit
         )}
       </button>
     </form>
