@@ -33,7 +33,14 @@ jobs:
       run: npm test
 
     - name: Build
-      run: npm run build
+      # Vite inlines import.meta.env at build time, so a missing key does not fail the
+      # build — it silently strips the X-API-Key branch and publishes a site that 401s.
+      # Fail here instead, in the same shell the value is actually set in.
+      run: |
+        test -n "$VITE_AI_GATEWAY_API_KEY" || { echo "::error::AI_GATEWAY_API_KEY secret is not set"; exit 1; }
+        npm run build
+      env:
+        VITE_AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
       
     - name: Create .nojekyll file
       run: touch dist/.nojekyll
